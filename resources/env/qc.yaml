@@ -1,10 +1,10 @@
 channels:
   - bioconda
 dependencies:
-  - python>=3.5
-  - bowtie2>=2.3.0
-  - bedtools>=2.26.0
-  - samtools>=1.9
+  - 'python>=3.5'
+  - 'bowtie2>=2.3.0'
+  - 'bedtools>=2.26.0'
+  - 'samtools>=1.9'
   - pandas
   - openpyxl
   - pigz
