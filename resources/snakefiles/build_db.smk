@@ -127,7 +127,7 @@ def read_accns(wildcards):
         accns=genome_meta['assembly_accession'].values
         asm_names=genome_meta['asm_name'].replace('_{2,}', '_', regex=True).values
         wildcard_constraints:
-            accn="\w{2,3}_\d+\.\d+"
+            accn=r"\w{2,3}_\d+\.\d+"
         return expand(["output/build_db/build_kraken2_db/reformat_genome_fasta/{accn}_{asm_name}.added"], zip, accn=accns, asm_name=asm_names)
 
 rule kraken2_summarize_added_seqs:
@@ -311,6 +311,7 @@ rule download_checkm2_db:
         "output/logs/build_db/download_checkm_db/download_checkm2_db.log"
     shell:
         """
+        rm -rf {output}
         checkm2 database --download --path {output} \
         2> {log} 1>&2
         """
@@ -328,6 +329,7 @@ rule download_gtdbtk_db:
         "output/logs/build_db/download_gtdbtk_db/download_gtdbtk_db.log"
     shell:
         """
+        rm -rf {params}
         download-db.sh {params} -p \
         2> {log} 1>&2
         """
