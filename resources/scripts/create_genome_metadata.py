@@ -31,4 +31,4 @@ else:
     accn_entries = []
 
 entries = tax_entries + accn_entries
-pd.DataFrame([entry[0] for entry in entries]).replace({'asm_name': {'\s+': '_'}}, regex=True).to_csv(outfile[0], sep='\t', index=False)
+pd.DataFrame([entry[0] for entry in entries]).replace({'asm_name': {r'\s+': '_'}}, regex=True).to_csv(outfile[0], sep='\t', index=False)

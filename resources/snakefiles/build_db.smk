@@ -64,6 +64,8 @@ rule download_genome_fasta:
     output:
         join(config['user_paths']['genome_db_path'], "{accn}_{asm_name}_genomic.fna.gz")
     # Keep tweaking this, put in in different places, etc.
+    wildcard_constraints:
+        accn=r"\w{2,3}_\d+\.\d+"
     params:
         genome_db=config['user_paths']['genome_db_path'],
         file_formats='fasta' # TODO: Make this a parameter later, which would allow the user to download protein fastas if they want

@@ -13,6 +13,8 @@ rule fastqc_pre_trim:
         lambda wildcards: get_read(wildcards.read_sample,
                                    wildcards.unit,
                                    wildcards.read)
+    params:
+        extra="--quiet"
     output:
         html="output/qc/fastqc_pre_trim/{read_sample}.{unit}.{read}.html",
         zip="output/qc/fastqc_pre_trim/{read_sample}.{unit}.{read}_fastqc.zip" #  the suffix _fastqc.zip is necessary for multiqc to find the file. If not using multiqc, you are free to choose an arbitrary filename
@@ -22,7 +24,7 @@ rule fastqc_pre_trim:
     threads:
         config['threads']['fastqc']
     wrapper:
-        "0.72.0/bio/fastqc"
+        "v9.20.0/bio/fastqc"
 
 rule cutadapt_pe:
     input:
@@ -46,7 +48,7 @@ rule cutadapt_pe:
     threads:
         config['threads']['cutadapt_pe']
     wrapper:
-        "v1.8.0/bio/cutadapt/pe"
+        "v9.20.0/bio/cutadapt/pe"
 
 rule fastqc_post_trim:
     input:
@@ -56,13 +58,14 @@ rule fastqc_post_trim:
         zip="output/qc/fastqc_post_trim/{read_sample}.{unit}.{read}_fastqc.zip" # the suffix _fastqc.zip is necessary for multiqc to find the file. If not using multiqc, you are free to choose an arbitrary filename
     benchmark:
         "output/benchmarks/qc/fastqc_post_trim/{read_sample}.{unit}.{read}_benchmark.txt"
-    params: ""
+    params:
+        extra="--quiet"
     benchmark:
         "output/benchmarks/qc/fastqc_post_trim/{read_sample}_{unit}_{read}_benchmark.txt"
     threads:
         config['threads']['fastqc']
     wrapper:
-        "0.72.0/bio/fastqc"
+        "v9.20.0/bio/fastqc"
 
 rule merge_units:
     input:
@@ -114,9 +117,8 @@ rule host_bowtie2_build:
         buildpath=config['user_paths']['host_build_path'],
         host_accn=config['host_filter_accn'],
         genome_db=config['user_paths']['genome_db_path']
-        #genome_db=rules.build_genome_db.params.db_path
     threads:
-        config['threads']['host_filter']
+        config['threads']['bowtie2_build']
     shell:
         """
         bowtie2-build --threads {threads} {params.extra} \
@@ -181,11 +183,12 @@ rule fastqc_post_host:
         zip="output/qc/fastqc_post_host/{read_sample}.{read}_fastqc.zip" # the suffix _fastqc.zip is necessary for multiqc to find the file. If not using multiqc, you are free to choose an arbitrary filename
     benchmark:
         "output/benchmarks/qc/fastqc_post_host/{read_sample}.{read}_benchmark.txt"
-    params: ""
+    params:
+        extra="--quiet"
     threads:
         config['threads']['fastqc']
     wrapper:
-        "0.72.0/bio/fastqc"
+        "v9.20.0/bio/fastqc"
 
 rule multiqc:
     input:
@@ -216,4 +219,4 @@ rule multiqc:
     benchmark:
         "output/benchmarks/qc/multiqc/multiqc_benchmark.txt"
     wrapper:
-        "v2.7.0/bio/multiqc"
+        "v9.20.0/bio/multiqc"
