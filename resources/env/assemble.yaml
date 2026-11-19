@@ -5,3 +5,4 @@ dependencies:
   - 'spades>=3.15'
   - 'megahit>=1.2.9'
   - 'quast>=5.0.2'
+  - setuptools

@@ -43,7 +43,7 @@ rule metaspades:
 
         # move and rename the contigs file into a permanent directory
         # (also reformats headers to make downstream processing easier)
-        sed -e {params.sed_str} {params.temp_dir}/contigs.fasta > {output.contigs}
+        sed -e {params.sed_str} {params.temp_dir}/scaffolds.fasta > {output.contigs}
         rm -rf {params.temp_dir}
         """
 
@@ -109,7 +109,7 @@ rule quast:
                                  assembler=config['assemblers'],
                                  contig_sample=wildcards.contig_sample)
     output:
-        report="output/assemble/{assembler}/quast/{contig_sample}/report.txt",
+        report="output/assemble/{assembler}/quast/{contig_sample}/report.tsv",
     params:
         outdir=directory("output/assemble/{assembler}/quast/{contig_sample}/")
     threads:
@@ -123,15 +123,16 @@ rule quast:
     shell:
         """
         quast.py \
+          --x-for-Nx 75 \
           -o {params.outdir} \
           -t {threads} \
-          {input}
-          touch {output.report}
+          {input} \
+          2> {log} 1>&2
         """
 
 rule multiqc_assemble:
     input:
-        lambda wildcards: expand("output/assemble/{assembler}/quast/{contig_sample}/report.txt",
+        lambda wildcards: expand("output/assemble/{assembler}/quast/{contig_sample}/report.tsv",
                                  assembler=config['assemblers'],
                                  contig_sample=contig_groups.keys())
     output:
@@ -143,7 +144,7 @@ rule multiqc_assemble:
     benchmark:
         "output/benchmarks/assemble/multiqc_assemble/multiqc_assemble_benchmark.txt"
     wrapper:
-        "v2.7.0/bio/multiqc"
+        "v9.20.0/bio/multiqc"
 
 rule metaquast:
     """
@@ -191,4 +192,4 @@ rule multiqc_metaquast:
     benchmark:
         "output/benchmarks/assemble/multiqc_metaquast/multiqc_metaquast_benchmark.txt"
     wrapper:
-        "0.72.0/bio/multiqc"
+        "9.20.0/bio/multiqc"
