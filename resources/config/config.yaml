@@ -4,30 +4,29 @@ samples:
 
 units: 'resources/config/units.tsv'
 
-binning: 'resources/config/binning.txt'
-
 reads:
   - R1
   - R2
 
 assemblers:
-    - megahit
-      #- metaspades
+  - megahit
+  #- metaspades
 
 biobakery:
   - metaphlan
 
 mappers:
-    - minimap2
+    #- minimap2
     #- bowtie2
+  - bwamem2
 
 binners:
   - concoct
   - metabat2
   - maxbin2
-  - vamb
-  - semibin2
-  - comebin
+    #- vamb
+    #- semibin2
+    #- comebin
 
 #TODO: Add metaphlan and humman to this list and allow multiple profilers to be used simulteneously
 profilers:
@@ -36,7 +35,7 @@ profilers:
 
 params:
   cutadapt:
-    adapter: 'GATCGGAAGAGC'
+    adapter: 'CTGTCTCTTATACACATCT'
     other: "--minimum-length 50 --nextseq-trim 20"
   multiqc: ''
   bowtie2:
@@ -115,21 +114,20 @@ params:
     read_len: 100 # Ideal length of reads in your sample [default: 100]
 
 threads:
+  build_db: 16  # While parallel jobs are possible by reducing # of threads here, this increases the risk of using too much memory
   fastqc: 1
   cutadapt_pe: 4
+  bowtie2_build: 8
   host_filter: 8
   spades: 8
   metaquast: 8
   megahit: 16
-  build_db: 16  # While parallel jobs are possible by reducing # of threads here, this increases the risk of using too much memory
   kraken2: 16  # Uses the max amount of available threads to avoid loading multiple database instances into memory. --Memory-mapping is too slow for large databases
   metaphlan: 8
   humann: 8
-  bowtie2_build: 8
   map_reads: 8
+  build_mapping_index: 8
   sort_bam: 8
-  minimap2_index: 8
-  minimap2_map_reads: 8
   concoct: 8
   run_metabat2: 8
   run_maxbin2: 8
@@ -169,7 +167,7 @@ user_paths:
   checkm_db_path: "resources/db/checkm"
   checkm2_db_path: "resources/db/checkm2"
   gtdbtk_db_path: "/work/claytonlab/jhernandez/projects/nih_k01_pilot_aim1/full_shotgun_analysis/db/gtdb"
-  dram_db_path: "/work/claytonlab/jhernandez/projects/nih_k01_pilot_aim1/full_shotgun_analysis/db/dram2"
+  dram_db_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/dram2"
   kegg_genes_db_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/kegg/kegg.pep"
   kegg_genes_link_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/kegg/genes_ko.list"
   #acr_db_path: "/work/claytonlab/jhernandez/projects/nih_k01_pilot_aim1/full_shotgun_analysis/db/acr"
@@ -181,7 +179,7 @@ user_paths:
 # on NCBI is currently unsupported, though modifications to accomodate this can be made in future updates.
 # In the meantime, feel free to prepare kraken2-readable sequences yourself.
 add_genomes:
-    genome_accessions: "GCA_011100555.2,GCA_036323735.1"
+    genome_accessions: "GCA_049354715.1,GCA_036323735.1"
     #genome_taxids: '6199'
   # More wormies
   #6199,6178,37945,10232,6231"
@@ -190,7 +188,7 @@ add_genomes:
 # The host genome fasta should be found as long as it is in the genome_db_path specified above and begins with
 # its correct NCBI GenBank Accession number. It can be automatically downloaded with "add_genomes" above.
 #host_filter_accn: 
-host_filter_accn: "GCA_011100555.2"
+host_filter_accn: "GCA_049354715.1"
 
 #host_filter:
   # Change to bt2_db_dir

@@ -15,15 +15,9 @@ def get_contig_mapstats(sample, mapper, contig_pairs):
     read_sample = contig_pairs[sample])
     return(stats)
 
-#TODO: Re-add temp to output
 rule index_contigs_bt2:
     input:
         lambda wildcards: f"output/assemble/{selected_assembler}/{wildcards.contig_sample}.contigs.fasta"
-        #contigs = lambda wildcards: expand("output/assemble/{assembler}/{contig_sample}.contigs.fasta",
-        #                                    assembler=config['assemblers'],
-        #                                    contig_sample=wildcards.contig_sample)
-        #contigs = lambda wildcards: get_contigs(wildcards.contig_sample,
-        #                                        binning_df)
     output:
         temp(multiext("output/mapping/bowtie2/indexed_contigs/{contig_sample}",
                       ".1.bt2",
@@ -43,7 +37,7 @@ rule index_contigs_bt2:
         extra = config['params']['bowtie2']['extra'],  # optional parameters
         indexbase = "output/mapping/bowtie2/indexed_contigs/{contig_sample}"
     threads:
-        config['threads']['bowtie2_build']
+        config['threads']['build_mapping_index']
     shell:
         """
         {params.bt2b_command} --threads {threads} \
@@ -55,14 +49,14 @@ rule map_reads_to_contigs_bt2:
     Maps reads to contig files using bowtie2.
     """
     input:
-        reads = lambda wildcards: expand("output/qc/host_filter/nonhost/{sample}.{read}.fastq.gz",
+        reads=lambda wildcards: expand("output/qc/host_filter/nonhost/{sample}.{read}.fastq.gz",
                                          sample=wildcards.read_sample,
                                          read=['R1', 'R2']),
         db=rules.index_contigs_bt2.output
     output:
         aln=temp("output/mapping/bowtie2/mapped_reads/mapped_to_contigs/{read_sample}_Mapped_To_{contig_sample}.bam")
     params:
-        ref="output/mapping/bowtie2/indexed_contigs/{contig_sample}",
+        ref=rules.index_contigs_bt2.params.indexbase,
         bt2_command = config['params']['bowtie2']['bt2_command'],
         extra = config['params']['bowtie2']['extra'],  # optional parameters
     conda:
@@ -79,13 +73,67 @@ rule map_reads_to_contigs_bt2:
         {params.bt2_command} {params.extra} -p {threads} -x {params.ref} \
           -1 {input.reads[0]} -2 {input.reads[1]} \
           2> {log} | samtools view -bS - > {output.aln}
-
         """
+
+rule index_contigs_bwamem2:
+    input:
+        lambda wildcards: f"output/assemble/{selected_assembler}/{wildcards.contig_sample}.contigs.fasta"
+    output:
+        temp(multiext("output/mapping/bwamem2/indexed_contigs/{contig_sample}",
+                      ".0123",
+                      ".amb",
+                      ".ann",
+                      ".bwt.2bit.64",
+                      ".pac"))
+    params:
+        indexbase="output/mapping/bwamem2/indexed_contigs/{contig_sample}",
+    log:
+        "output/logs/mapping/bwamem2/indexed_contigs/{contig_sample}.log"
+    benchmark:
+        "output/benchmarks/mapping/bwamem2/indexed_contigs/{contig_sample}_benchmark.txt"
+    conda:
+        "../env/mapping.yaml"
+    threads:
+        1
+    shell:
+        """
+        bwa-mem2 index -p {params.indexbase} {input} \
+        2> {log} 1>&2
+        """
+
+rule map_reads_to_contigs_bwamem2:
+    """
+    Maps reads to contig files using bowtie2.
+    """
+    input:
+        reads = lambda wildcards: expand("output/qc/host_filter/nonhost/{sample}.{read}.fastq.gz",
+                                         sample=wildcards.read_sample,
+                                         read=['R1', 'R2']),
+        db=rules.index_contigs_bwamem2.output
+    output:
+        aln=temp("output/mapping/bwamem2/mapped_reads/mapped_to_contigs/{read_sample}_Mapped_To_{contig_sample}.bam")
+    params:
+        ref=rules.index_contigs_bwamem2.params.indexbase,
+    conda:
+        "../env/mapping.yaml"
+    threads:
+        config['threads']['map_reads']
+    benchmark:
+        "output/benchmarks/mapping/bwamem2/mapped_reads/mapped_to_contigs/{read_sample}_Mapped_To_{contig_sample}.benchmark.txt"
+    log:
+        "output/logs/mapping/bwamem2/mapped_reads/mapped_to_contigs/{read_sample}_Mapped_To_{contig_sample}.log"
+    shell:
+        """
+        # Map reads against reference genome
+        bwa-mem2 mem -t {threads} {params.ref} {input.reads} \
+        2> {log} | samtools view -bS - > {output.aln}
+        """
+
 rule index_contigs_minimap2:
     input:
         lambda wildcards: f"output/assemble/{selected_assembler}/{wildcards.contig_sample}.contigs.fasta"
     output:
-        index = "output/mapping/minimap2/indexed_contigs/{contig_sample}.mmi"
+        index = ("output/mapping/minimap2/indexed_contigs/{contig_sample}.mmi")
     log:
         "output/logs/mapping/minimap2/indexed_contigs/{contig_sample}.log"
     benchmark:
@@ -93,7 +141,7 @@ rule index_contigs_minimap2:
     conda:
         "../env/mapping.yaml"
     threads:
-        config['threads']['minimap2_index']
+        config['threads']['build_mapping_index']
     shell:
         """
         minimap2 -d {output.index} {input} -t {threads} 2> {log} 1>&2
@@ -117,7 +165,7 @@ rule map_reads_to_contigs_minimap2:
     conda:
         "../env/mapping.yaml"
     threads:
-        config['threads']['minimap2_map_reads']
+        config['threads']['map_reads']
     benchmark:
         "output/benchmarks/mapping/minimap2/mapped_reads/mapped_to_contigs/{read_sample}_Mapped_To_{contig_sample}_benchmark.txt"
     log:
@@ -221,7 +269,7 @@ use rule map_reads_to_contigs_bt2 as map_reads_to_genes_bt2 with:
     output:
         aln=temp("output/mapping/bowtie2/mapped_reads/mapped_to_genes/{read_sample}_Mapped_To_Genes.bam")
     params:
-        ref="output/mapping/bowtie2/indexed_genes/indexed_genes",
+        ref=rules.index_genes_bt2.params.indexbase,
         bt2_command = config['params']['bowtie2']['bt2_command'],
         extra = config['params']['bowtie2']['extra'],  # optional parameters
     benchmark:
@@ -229,11 +277,45 @@ use rule map_reads_to_contigs_bt2 as map_reads_to_genes_bt2 with:
     log:
         "output/logs/mapping/bowtie2/mapped_reads/mapped_to_genes/{read_sample}_Mapped_To_Genes.log"
 
+use rule index_contigs_bwamem2 as index_genes_bwamem2 with:
+    input:
+        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta"
+    output:
+        temp(multiext("output/mapping/bwamem2/indexed_genes/indexed_genes",
+                      ".0123",
+                      ".amb",
+                      ".ann",
+                      ".bwt.2bit.64",
+                      ".pac"))
+    params:
+        indexbase="output/mapping/bwamem2/indexed_genes/indexed_genes",
+
+    log:
+        "output/logs/mapping/bwamem2/indexed_genes/index_genes.log"
+    benchmark:
+        "output/benchmarks/mapping/bwamem2/indexed_genes/index_genes_benchmark.txt"
+
+use rule map_reads_to_contigs_bwamem2 as map_reads_to_genes_bwamem2 with:
+    input:
+        reads = lambda wildcards: expand("output/qc/host_filter/nonhost/{sample}.{read}.fastq.gz",
+                                         sample=wildcards.read_sample,
+                                         read=['R1', 'R2']),
+        db=rules.index_genes_bwamem2.output
+    output:
+        aln="output/mapping/bwamem2/mapped_reads/mapped_to_genes/{read_sample}_Mapped_To_Genes.bam"
+    params:
+        ref=rules.index_genes_bwamem2.params.indexbase,
+
+    benchmark:
+        "output/benchmarks/mapping/bwamem2/mapped_reads/mapped_to_genes/{read_sample}_Mapped_To_Genes.benchmark.txt"
+    log:
+        "output/logs/mapping/bwamem2/mapped_reads/mapped_to_genes/{read_sample}_Mapped_To_Genes.log"
+
 use rule index_contigs_minimap2 as index_genes_minimap2 with:
     input:
         "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta"
     output:
-        index = "output/mapping/minimap2/indexed_genes/indexed_genes.mmi"
+        index = temp("output/mapping/minimap2/indexed_genes/indexed_genes.mmi")
     log:
         "output/logs/mapping/minimap2/indexed_genes/index_genes.log"
     benchmark:
@@ -321,7 +403,7 @@ use rule map_reads_to_contigs_bt2 as map_reads_to_bins_bt2 with:
     output:
         aln=temp("output/mapping/bowtie2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.bam")
     params:
-        ref="output/mapping/bowtie2/indexed_bins/indexed_bins",
+        ref=rules.index_bins_bt2.params.indexbase,
         bt2_command = config['params']['bowtie2']['bt2_command'],
         extra = config['params']['bowtie2']['extra'],  # optional parameters
     benchmark:
@@ -329,11 +411,43 @@ use rule map_reads_to_contigs_bt2 as map_reads_to_bins_bt2 with:
     log:
         "output/logs/mapping/bowtie2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.log"
 
+use rule index_contigs_bwamem2 as index_bins_bwamem2 with:
+    input:
+        "output/refine_bins/dereplicated_bins/dereplicated_bins.fa"
+    output:
+        temp(multiext("output/mapping/bwamem2/indexed_bins/indexed_bins",
+                      ".0123",
+                      ".amb",
+                      ".ann",
+                      ".bwt.2bit.64",
+                      ".pac"))
+    params:
+        indexbase="output/mapping/bwamem2/indexed_bins/indexed_bins",
+    log:
+        "output/logs/mapping/bwamem2/indexed_bins/index_bins.log"
+    benchmark:
+        "output/benchmarks/mapping/bwamem2/indexed_bins/index_bins_benchmark.txt"
+
+use rule map_reads_to_contigs_bwamem2 as map_reads_to_bins_bwamem2 with:
+    input:
+        reads = lambda wildcards: expand("output/qc/host_filter/nonhost/{sample}.{read}.fastq.gz",
+                                         sample=wildcards.read_sample,
+                                         read=['R1', 'R2']),
+        db=rules.index_bins_bwamem2.output
+    output:
+        aln="output/mapping/bwamem2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.bam"
+    params:
+        ref=rules.index_contigs_bwamem2.params.indexbase,
+    benchmark:
+        "output/benchmarks/mapping/bwamem2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.benchmark.txt"
+    log:
+        "output/logs/mapping/bwamem2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.log"
+
 use rule index_contigs_minimap2 as index_bins_minimap2 with:
     input:
         "output/refine_bins/dereplicated_bins/dereplicated_bins.fa"
     output:
-        index = "output/mapping/minimap2/indexed_bins/indexed_bins.mmi"
+        index = temp("output/mapping/minimap2/indexed_bins/indexed_bins.mmi")
     log:
         "output/logs/mapping/minimap2/indexed_bins/index_bins.log"
     benchmark:
