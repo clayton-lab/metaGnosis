@@ -435,9 +435,9 @@ use rule map_reads_to_contigs_bwamem2 as map_reads_to_bins_bwamem2 with:
                                          read=['R1', 'R2']),
         db=rules.index_bins_bwamem2.output
     output:
-        aln="output/mapping/bwamem2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.bam"
+        aln=("output/mapping/bwamem2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.bam")
     params:
-        ref=rules.index_contigs_bwamem2.params.indexbase,
+        ref=rules.index_bins_bwamem2.params.indexbase,
     benchmark:
         "output/benchmarks/mapping/bwamem2/mapped_reads/mapped_to_bins/{read_sample}_Mapped_To_Bins.benchmark.txt"
     log:
