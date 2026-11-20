@@ -284,6 +284,7 @@ rule humann:
         fastq1=rules.host_filter.output.nonhost_R1,
         fastq2=rules.host_filter.output.nonhost_R2,
         profile=rules.metaphlan.output.profile,
+        humann_db=rules.download_humann_db.output
     params:
         outdir = "output/profile/humann/sample_tables/{read_sample}",
         temp_fastq = "output/profile/humann/{read_sample}.fastq.gz",
