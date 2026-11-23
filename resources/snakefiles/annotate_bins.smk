@@ -65,14 +65,17 @@ rule dereplicate_bins:
 
 # In case the environment needs to be recreated but the database is already downloaded, run
 # conda env config vars set GTDBTK_DATA_PATH="path/to/gtdb/db" to set the env variable
-rule annotate_taxonomy:
+rule annotate_bin_taxonomy:
     input: 
         db=rules.download_gtdbtk_db.output,
         bins=rules.dereplicate_bins.output.derep_bins
     params:
-        outdir=lambda wildcards: f'output/annotate_bins/annotate_bin_taxonomy'
+        outdir="output/annotate_bins/annotate_bin_taxonomy",
+        bactfile="output/annotate_bins/annotate_bin_taxonomy/classify/gtdbtk.bac120.summary.tsv",
+        arcfile="output/annotate_bins/annotate_bin_taxonomy/classify/gtdbtk.ar53.summary.tsv",
+        db_path=rules.download_gtdbtk_db.params,
     output:
-        "output/annotate_bins/annotate_bin_taxonomy/gtdbtk.bac120.summary.tsv"
+        "output/annotate_bins/annotate_bin_taxonomy/gtdbtk_summary.tsv"
     benchmark:
         "output/benchmarks/annotate_bins/annotate_taxonomy/annotate_taxonomy_benchmark.txt"
     log:
@@ -83,11 +86,17 @@ rule annotate_taxonomy:
         config['threads']['gtdbtk']
     shell:
         """
+        GTDBTK_DATA_PATH={params.db_path} \
         gtdbtk classify_wf --genome_dir {input.bins} \
         --out_dir {params.outdir} \
-        --mash_db {params.outdir}/gtdbtk.msh \
         -x fa --pplacer_cpus {threads} --cpus {threads} \
         2> {log} 1>&2
+
+        # If an archaea summary file exists, it is concatenated with the bacteria summary to the final output file
+        cp {params.bactfile} {output}
+        if [ -f {params.arcfile} ]; then
+           tail -n +1 {params.arcfile} >> {output}
+        fi
         """
 
 # TODO: Add a rule before this that selects the best assembler and concatenates the assemblies together.
@@ -258,7 +267,7 @@ rule annotate_bins:
         clusters=rules.dereplicate_bins.output.clusters,
         annot=rules.annotate_contigs.output.annotations,
         bin_stats=rules.bin_filter_summary.output.stats_tsv,
-        taxonomy=rules.annotate_taxonomy.output,
+        taxonomy=rules.annotate_bin_taxonomy.output,
     params:
         outdir="output/annotate_bins/annotate_bins"
     output:
@@ -309,29 +318,6 @@ rule annotate_bin_pathways:
         --rrna_path {input.rrnas} --trna_path {input.trnas} \
         --custom_distillate {params.db_path}/distillation/methylotrophy_distillate.tsv \
         --custom_distillate {params.db_path}/distillation/CAMPER_distillate.tsv \
-        2> {log} 1>&2
-        """
-
-rule annotate_bin_taxonomy:
-    input:
-        db=rules.download_gtdbtk_db.output,
-        bins=lambda wildcards: f"output/refine_bins/filtered_bins/{selected_mapper}/{wildcards.contig_sample}"
-    params:
-        outdir=lambda wildcards: f'output/annotate_bins/annotate_bin_taxonomy/{wildcards.contig_sample}'
-    output:
-        "output/annotate_bins/annotate_bin_taxonomy/{contig_sample}/gtdbtk.bac120.summary.tsv"
-    log:
-        "output/logs/annotate_bins/annotate_bin_taxonomy/{contig_sample}_annotated.log"
-    conda:
-        "../env/annotate_bins.yaml"
-    threads:
-        config['threads']['gtdbtk']
-    shell:
-        """
-        gtdbtk classify_wf --genome_dir {input.bins} \
-        --out_dir {params.outdir} \
-        --mash_db {params.outdir}/gtdbtk.msh \
-        -x fa --pplacer_cpus {threads} --cpus {threads} \
         2> {log} 1>&2
         """
 
@@ -560,18 +546,6 @@ rule annotate_bin_function:
 # For annotate reads, will need sequence files, BAM files, contigs, and bins. Will have to do something
 # like in the read mapping step, where the read_sample and contig_sample are concurrent wildcards in the
 # same rule.
-
-rule summarize_taxonomy:
-    input:
-        lambda wildcards: expand(rules.annotate_taxonomy_reads.output,
-                    contig_sample=wildcards.contig_sample,
-                    read_sample=contig_pairings[wildcards.contig_sample])
-    output:
-        "output/annotate_bins/{contig_sample}_taxonomy.txt"
-    shell:
-        """
-        touch {output}
-        """
 
 #rule compile_classified_bins:
 #    input:

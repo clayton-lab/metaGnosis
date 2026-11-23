@@ -326,13 +326,13 @@ rule download_gtdbtk_db:
     conda:
         "../env/annotate_bins.yaml"
     threads:
-        1
+        8   # The documentation states that threads are capped at 8 for this tool
     log:
         "output/logs/build_db/download_gtdbtk_db/download_gtdbtk_db.log"
     shell:
         """
         rm -rf {params}
-        download-db.sh {params} -p \
+        download-db.sh -d {params} -t {threads} \
         2> {log} 1>&2
         """
 
