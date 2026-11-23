@@ -83,6 +83,7 @@ params:
   checkm:
     percent_completion_filter: 90
     percent_contam_filter: 5
+  derep_gene_sim_method: 'aai'  # Similarity method for derep_genes. Can be average amino identity (AAI) or average nucleotide identify (ANI)
 
   # ref_libs are individual Kraken2 reference libraries that can be specified by commenting/uncommenting desired libraries, 
   # and db_type specifies either a protein or nucleotide database.
@@ -90,7 +91,6 @@ params:
   # Kraken2 docs: https://github.com/DerrickWood/kraken2/blob/master/docs/MANUAL.markdown
   # If viral reads are of interest, it is recommended to construct a protein database
   # (source) https://genomebiology.biomedcentral.com/articles/10.1186/s13059-019-1891-0
-  # TODO: Remove kraken2 and bracken db paths here and make sure they work from the section below
   kraken2:
     ref_libs: 
         #- standard
@@ -166,6 +166,7 @@ user_paths:
   metaquast_reference_dir: "resources/db/metaquast"
   checkm_db_path: "resources/db/checkm"
   checkm2_db_path: "resources/db/checkm2"
+  #gtdbtk_db_path: "/work/claytonlab/jhernandez/projects/bifido_fuso_wgs/db/gtdb"
   gtdbtk_db_path: "/work/claytonlab/jhernandez/projects/nih_k01_pilot_aim1/full_shotgun_analysis/db/gtdb"
   dram_db_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/dram2"
   kegg_genes_db_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/kegg/kegg.pep"

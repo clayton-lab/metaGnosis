@@ -115,18 +115,25 @@ rule predict_genes_prodigal:
 
 # TODO: Fix this so it uses amino acid identity instead of nucleotide identity. Would require intermediate step
 # that creates nucleotide outputs from the amino acid input files (essentially a dictionary from the Prodigal output).
-rule derep_genes:
+rule dereplicate_genes:
     input:
-        contigs = lambda wildcards: expand("output/refine_bins/predict_genes/{contig_sample}_predicted_genes.fna",
+        fnas = lambda wildcards: expand("output/refine_bins/predict_genes/{contig_sample}_predicted_genes.fna",
+                                            contig_sample = contig_pairings.keys()),
+        faas = lambda wildcards: expand("output/refine_bins/predict_genes/{contig_sample}_predicted_genes.faa",
                                             contig_sample = contig_pairings.keys()),
     params:
-        prefix="output/refine_bins/dereplicated_genes",
+        prefix="output/refine_bins/dereplicated_genes/dereplicated_genes",
         tempdir="output/refine_bins/temp",
-        basedir="output/refine_bins/predict_genes"
+        basedir="output/refine_bins/predict_genes",
+        contig_sample = contig_groups,
+        sim_method=config['params']['derep_gene_sim_method']
     output:
-        derep_fasta = "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta",
+        derep_fna = "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fna",
+        derep_faa = "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.faa",
         derep_clust = "output/refine_bins/dereplicated_genes/dereplicated_genes_cluster.tsv",
-        concat_fasta = "output/refine_bins/dereplicated_genes/concatenated_genes.fna",
+        concat_fna = "output/refine_bins/dereplicated_genes/concatenated_genes.fna",
+        concat_faa = "output/refine_bins/dereplicated_genes/concatenated_genes.faa",
+        split_fastadir = directory("output/refine_bins/dereplicated_genes/dereplicated_gene_fastas")
     benchmark:
         "output/benchmarks/refine_bins/dereplicate_genes/dereplicate_genes_benchmark.txt"
     log:
@@ -135,37 +142,8 @@ rule derep_genes:
         "../env/annotate_bins.yaml"
     threads:
         config['threads']['dereplicate_bins']
-    shell:
-        """
-        mkdir -p {params.prefix}
-
-        # The sample name is added to each of the ORF headers and all ORFs are merged into a single file
-        for f in {params.basedir}/*.fna; do
-            filename="${{f##*/}}"
-            awk -v name="${{filename%_predicted_genes.fna}}" '/^>/ {{$0=">"name"_"substr($0,2)}} 1' "$f" >> {output.concat_fasta}
-        done
-
-        mmseqs easy-cluster {output.concat_fasta} {params.prefix}/dereplicated_genes {params.tempdir} --min-seq-id 0.95 \
-        --cov-mode 1 -c 0.95 --cluster-mode 2 --threads {threads} \
-        2> {log} 1>&2
-        rm -r {params.tempdir}
-        """
-
-rule split_dereplicated_genes:
-    input:
-        rules.derep_genes.output.derep_fasta
-    params:
-        contig_sample = contig_groups
-    output:
-        directory("output/refine_bins/dereplicated_genes/dereplicated_gene_fastas")
-    log:
-        "output/logs/refine_bins/dereplicate_genes/split_dereplicated_genes.log"
-    conda:
-        "../env/annotate_bins.yaml"
-    threads:
-        1
     script:
-        "../scripts/split_dereplicated_genes.py"
+        "../scripts/dereplicate_genes.py"
 
 # This tool has been AWFUL to use, especially during the database setup. Best solution is to just use an
 # existing DRAM database if possible. If really needed, can download a pre-formatted database from here:
@@ -174,7 +152,7 @@ rule split_dereplicated_genes:
 rule annotate_genes:
     input:
         db=rules.build_dram_db.output,
-        derep_genes=rules.split_dereplicated_genes.output
+        derep_genes=rules.dereplicate_genes.output.split_fastadir,
     params:
         db_path=rules.build_dram_db.params.db_path,
         outdir='output/annotate_bins/annotate_genes'
@@ -207,8 +185,8 @@ rule annotate_genes:
 rule annotate_contigs:
     input:
         annotations = rules.annotate_genes.output,
-        gene_clust = "output/refine_bins/dereplicated_genes/dereplicated_genes_cluster.tsv",
-        concat_fasta = rules.derep_genes.output.concat_fasta,
+        gene_clust = rules.dereplicate_genes.output.derep_clust,
+        concat_fasta = rules.dereplicate_genes.output.concat_fna,
         contigs = expand("output/assemble/{selected_assembler}/{contig_sample}.contigs.fasta",
                                             selected_assembler = selected_assembler,
                                             contig_sample = contig_pairings.keys()),

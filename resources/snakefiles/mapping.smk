@@ -242,7 +242,7 @@ rule samtools_contig_mapstats:
 
 use rule index_contigs_bt2 as index_genes_bt2 with:
     input:
-        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta"
+        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fna"
     params:
         bt2b_command = config['params']['bowtie2']['bt2b_command'],
         extra = config['params']['bowtie2']['extra'],  # optional parameters
@@ -279,7 +279,7 @@ use rule map_reads_to_contigs_bt2 as map_reads_to_genes_bt2 with:
 
 use rule index_contigs_bwamem2 as index_genes_bwamem2 with:
     input:
-        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta"
+        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fna"
     output:
         temp(multiext("output/mapping/bwamem2/indexed_genes/indexed_genes",
                       ".0123",
@@ -313,7 +313,7 @@ use rule map_reads_to_contigs_bwamem2 as map_reads_to_genes_bwamem2 with:
 
 use rule index_contigs_minimap2 as index_genes_minimap2 with:
     input:
-        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta"
+        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fna"
     output:
         index = temp("output/mapping/minimap2/indexed_genes/indexed_genes.mmi")
     log:
