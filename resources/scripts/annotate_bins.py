@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 import sys
 import pandas as pd
 import pathlib
@@ -9,23 +11,6 @@ from mag_annotator.utils import setup_logger
 
 if snakemake.log:
     sys.stderr = open(snakemake.log[0], "w")
-
-# Wildcards, params, input and output files are read in
-#cluster_reps = 'output/refine_bins/dereplicated_bins/data_tables/Wdb.csv'
-#clusters = 'output/refine_bins/dereplicated_bins/data_tables/Cdb.csv'
-#annot = pathlib.Path('annotate_test/annotations.tsv')
-#bin_statistics = 'output/refine_bins/summarize_bins/compiled_bin_statistics.tsv'
-#tax = 'output/annotate_bins/annotate_bin_taxonomy/gtdbtk.bac120.summary.tsv'
-#outdir = pathlib.Path('annot_bins_test')
-#tempdir = pathlib.Path('annot_bins_temp')
-#threads = 8
-#contigfile = 'annotate_test/scaffolds.fna'
-#contig_faa = 'annotate_test/genes.faa'
-#contig_fna = 'annotate_test/genes.fna'
-#contig_gff = 'annotate_test/genes.gff'
-#cont2bin = ['output/refine_bins/DAS_Tool/minimap2/run_DAS_Tool/ABX-CJ-IRIS/ABX-CJ-IRIS_DASTool_scaffolds2bin.txt',
-#            'output/refine_bins/DAS_Tool/minimap2/run_DAS_Tool/ABX-CJ-MANG/ABX-CJ-MANG_DASTool_scaffolds2bin.txt',
-#            'output/refine_bins/DAS_Tool/minimap2/run_DAS_Tool/MANG_Assembly_Day_43/MANG_Assembly_Day_43_DASTool_scaffolds2bin.txt']
 
 # Shouldn't need contig_samples in actual snakemake script
 cont2bin = snakemake.input.get('contigs2bins', '')
