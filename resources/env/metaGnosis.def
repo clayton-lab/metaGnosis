@@ -1,0 +1,240 @@
+Bootstrap: docker
+From: condaforge/miniforge3:26.9.4-2
+# Conda environment:
+#   source: https://raw.githubusercontent.com/snakemake/snakemake-wrappers/v9.20.0/bio/cutadapt/pe/environment.yaml
+#   prefix: /conda-envs/e37304bf0c8ffc44dbae096187f5b306
+#   channels:
+#     - conda-forge
+#     - bioconda
+#     - nodefaults
+#   dependencies:
+#     - cutadapt =5.2
+# Conda environment:
+#   source: https://raw.githubusercontent.com/snakemake/snakemake-wrappers/v9.20.0/bio/fastqc/environment.yaml
+#   prefix: /conda-envs/cd3afedf7c2571390cd2171e11e7ef67
+#   channels:
+#     - conda-forge
+#     - bioconda
+#     - nodefaults
+#   dependencies:
+#     - fastqc =0.13.0
+#     - snakemake-wrapper-utils =0.10.0
+# Conda environment:
+#   source: https://raw.githubusercontent.com/snakemake/snakemake-wrappers/v9.20.0/bio/multiqc/environment.yaml
+#   prefix: /conda-envs/c5e070efd6daf002b3659e0ec5044feb
+#   channels:
+#     - conda-forge
+#     - bioconda
+#     - nodefaults
+#   dependencies:
+#     - multiqc =1.35
+#     - snakemake-wrapper-utils =0.10.0
+# Conda environment:
+#   source: resources/env/annotate_bins.yaml
+#   prefix: /conda-envs/39c09953172e17685f26f0d22b69be34
+#   channels:
+#     - conda-forge
+#     - defaults
+#     - bioconda
+#   
+#   dependencies:
+#     - gtdbtk=2.8
+#     - "decorator>=5.1,<5.3"
+#     - "gsl==2.7.0"
+#     - "dram==1.5.0"
+#     - "setuptools<82.0.0"
+#     - backports
+#     - mash
+#     - drep
+#     - biopython
+# Conda environment:
+#   source: resources/env/assemble.yaml
+#   prefix: /conda-envs/e5b45c9b45210c99c72b645a4d54544d
+#   channels:
+#     - bioconda
+#     - conda-forge
+#   dependencies:
+#     - 'spades>=3.15'
+#     - 'megahit>=1.2.9'
+#     - 'quast>=5.0.2'
+#     - setuptools
+# Conda environment:
+#   source: resources/env/binning.yaml
+#   prefix: /conda-envs/b798c01c4f43752e7d09a40de6de1e96
+#   channels:
+#     - defaults
+#     - bioconda
+#     - conda-forge
+#   dependencies:
+#     - python
+#     - samtools
+#     - metabat2
+#     - maxbin2
+#     - fraggenescan
+#     - pandas
+#     - biopython
+#     - pytorch-gpu
+#     - semibin
+#     - pip
+#     - pip:
+#       - vamb
+# Conda environment:
+#   source: resources/env/comebin_binning.yaml
+#   prefix: /conda-envs/f17d5a793d1450dedc0bbfa2d3f4bb41
+#   channels:
+#     - pytorch
+#     - nvidia
+#     - conda-forge
+#     - bioconda
+#   dependencies:
+#     - python=3.7.12
+#     - bioconda::comebin
+#     - pytorch::pytorch=1.10.2
+#     - pytorch::pytorch-cuda=11.8
+# Conda environment:
+#   source: resources/env/concoct_linux.yaml
+#   prefix: /conda-envs/99daf113851d40d76063ea4b93c5b7e8
+#   channels:
+#     - defaults
+#     - bioconda
+#     - conda-forge
+#   dependencies:
+#     - python=3
+#     - concoct=1.1
+#     - gsl<2.6
+#     - scikit-learn<1.2
+# Conda environment:
+#   source: resources/env/mapping.yaml
+#   prefix: /conda-envs/a00e1516f1151f7b02ef2b4e210a6ca4
+#   channels:
+#     - bioconda
+#     - conda-forge
+#   dependencies:
+#     - python
+#     - bowtie2
+#     - bedtools
+#     - samtools
+#     - pigz
+#     - bwa-mem2
+#     - entrez-direct
+#     - tbb
+#     - libzlib
+#     - minimap2
+# Conda environment:
+#   source: resources/env/profile.yaml
+#   prefix: /conda-envs/1c34595f1b767d67a5e566e4078739e8
+#   channels:
+#     - biobakery
+#     - bioconda
+#     - conda-forge
+#     - defaults
+#   dependencies:
+#     - kraken2
+#     - bracken
+#     - krona
+#     - 'python>=3.0'
+#     - numpy
+#     - 'humann==3.9'
+#     - 'bowtie2>=2.3.0'
+#     - 'metaphlan>=4.0,<4.2'
+#     - krakentools
+# Conda environment:
+#   source: resources/env/prototype_selection.yaml
+#   prefix: /conda-envs/8caaf668a8fc50400eae1deead2426dc
+#   channels:
+#     - defaults
+#     - bioconda
+#     - conda-forge
+#   dependencies:
+#     - sourmash=4.0
+#     - python>=3.6
+#     - scikit-bio=0.5
+#     - scikit-learn
+#     - biom-format
+#     - seaborn
+# Conda environment:
+#   source: resources/env/qc.yaml
+#   prefix: /conda-envs/e03cd4597080a90fd49ee1bcb62c91bc
+#   channels:
+#     - bioconda
+#   dependencies:
+#     - 'python>=3.5'
+#     - 'bowtie2>=2.3.0'
+#     - 'bedtools>=2.26.0'
+#     - 'samtools>=1.9'
+#     - pandas
+#     - openpyxl
+#     - pigz
+#     - entrez-direct
+#     - tbb=2020.2
+#     - minimap2=2.24
+#     - ncbi-genome-download
+#     - ete3
+# Conda environment:
+#   source: resources/env/refine_bins.yaml
+#   prefix: /conda-envs/3f54d57135910f4d6b2126f342b0cbc2
+#   channels:
+#     - defaults
+#     - bioconda
+#     - conda-forge
+#   dependencies:
+#     - 'das_tool>=1.1.4'
+#     - checkm2
+
+%labels
+    io.github.snakemake.containerized true
+    io.github.snakemake.conda_env_hash afb3ea3a558df5dd892e5c0de9670623f93b87ad5389c2d374a3275abe6b61b2
+
+%files
+    resources/env/annotate_bins.post-deploy.sh /conda-envs/39c09953172e17685f26f0d22b69be34/post-deploy.sh
+    resources/env/profile.post-deploy.sh /conda-envs/1c34595f1b767d67a5e566e4078739e8/post-deploy.sh
+    resources/env/annotate_bins.yaml /conda-envs/39c09953172e17685f26f0d22b69be34/environment.yaml
+    resources/env/assemble.yaml /conda-envs/e5b45c9b45210c99c72b645a4d54544d/environment.yaml
+    resources/env/binning.yaml /conda-envs/b798c01c4f43752e7d09a40de6de1e96/environment.yaml
+    resources/env/comebin_binning.yaml /conda-envs/f17d5a793d1450dedc0bbfa2d3f4bb41/environment.yaml
+    resources/env/concoct_linux.yaml /conda-envs/99daf113851d40d76063ea4b93c5b7e8/environment.yaml
+    resources/env/mapping.yaml /conda-envs/a00e1516f1151f7b02ef2b4e210a6ca4/environment.yaml
+    resources/env/profile.yaml /conda-envs/1c34595f1b767d67a5e566e4078739e8/environment.yaml
+    resources/env/prototype_selection.yaml /conda-envs/8caaf668a8fc50400eae1deead2426dc/environment.yaml
+    resources/env/qc.yaml /conda-envs/e03cd4597080a90fd49ee1bcb62c91bc/environment.yaml
+    resources/env/refine_bins.yaml /conda-envs/3f54d57135910f4d6b2126f342b0cbc2/environment.yaml
+
+%post
+    apt-get update
+    apt-get install -y --no-install-recommends curl
+    mkdir -p /conda-envs/e37304bf0c8ffc44dbae096187f5b306
+    mkdir -p $(dirname /conda-envs/e37304bf0c8ffc44dbae096187f5b306/environment.yaml)
+    curl -L 'https://raw.githubusercontent.com/snakemake/snakemake-wrappers/v9.20.0/bio/cutadapt/pe/environment.yaml' > '/conda-envs/e37304bf0c8ffc44dbae096187f5b306/environment.yaml'
+    mkdir -p /conda-envs/cd3afedf7c2571390cd2171e11e7ef67
+    mkdir -p $(dirname /conda-envs/cd3afedf7c2571390cd2171e11e7ef67/environment.yaml)
+    curl -L 'https://raw.githubusercontent.com/snakemake/snakemake-wrappers/v9.20.0/bio/fastqc/environment.yaml' > '/conda-envs/cd3afedf7c2571390cd2171e11e7ef67/environment.yaml'
+    mkdir -p /conda-envs/c5e070efd6daf002b3659e0ec5044feb
+    mkdir -p $(dirname /conda-envs/c5e070efd6daf002b3659e0ec5044feb/environment.yaml)
+    curl -L 'https://raw.githubusercontent.com/snakemake/snakemake-wrappers/v9.20.0/bio/multiqc/environment.yaml' > '/conda-envs/c5e070efd6daf002b3659e0ec5044feb/environment.yaml'
+    mkdir -p /conda-envs/39c09953172e17685f26f0d22b69be34
+    mkdir -p /conda-envs/e5b45c9b45210c99c72b645a4d54544d
+    mkdir -p /conda-envs/b798c01c4f43752e7d09a40de6de1e96
+    mkdir -p /conda-envs/f17d5a793d1450dedc0bbfa2d3f4bb41
+    mkdir -p /conda-envs/99daf113851d40d76063ea4b93c5b7e8
+    mkdir -p /conda-envs/a00e1516f1151f7b02ef2b4e210a6ca4
+    mkdir -p /conda-envs/1c34595f1b767d67a5e566e4078739e8
+    mkdir -p /conda-envs/8caaf668a8fc50400eae1deead2426dc
+    mkdir -p /conda-envs/e03cd4597080a90fd49ee1bcb62c91bc
+    mkdir -p /conda-envs/3f54d57135910f4d6b2126f342b0cbc2
+    conda env create --prefix /conda-envs/e37304bf0c8ffc44dbae096187f5b306 --file /conda-envs/e37304bf0c8ffc44dbae096187f5b306/environment.yaml
+    conda env create --prefix /conda-envs/cd3afedf7c2571390cd2171e11e7ef67 --file /conda-envs/cd3afedf7c2571390cd2171e11e7ef67/environment.yaml
+    conda env create --prefix /conda-envs/c5e070efd6daf002b3659e0ec5044feb --file /conda-envs/c5e070efd6daf002b3659e0ec5044feb/environment.yaml
+    conda env create --prefix /conda-envs/39c09953172e17685f26f0d22b69be34 --file /conda-envs/39c09953172e17685f26f0d22b69be34/environment.yaml
+    ( export CONDA_PREFIX=/conda-envs/39c09953172e17685f26f0d22b69be34; export PATH="$CONDA_PREFIX/bin:$PATH"; bash /conda-envs/39c09953172e17685f26f0d22b69be34/post-deploy.sh )
+    conda env create --prefix /conda-envs/e5b45c9b45210c99c72b645a4d54544d --file /conda-envs/e5b45c9b45210c99c72b645a4d54544d/environment.yaml
+    conda env create --prefix /conda-envs/b798c01c4f43752e7d09a40de6de1e96 --file /conda-envs/b798c01c4f43752e7d09a40de6de1e96/environment.yaml
+    conda env create --prefix /conda-envs/f17d5a793d1450dedc0bbfa2d3f4bb41 --file /conda-envs/f17d5a793d1450dedc0bbfa2d3f4bb41/environment.yaml
+    conda env create --prefix /conda-envs/99daf113851d40d76063ea4b93c5b7e8 --file /conda-envs/99daf113851d40d76063ea4b93c5b7e8/environment.yaml
+    conda env create --prefix /conda-envs/a00e1516f1151f7b02ef2b4e210a6ca4 --file /conda-envs/a00e1516f1151f7b02ef2b4e210a6ca4/environment.yaml
+    conda env create --prefix /conda-envs/1c34595f1b767d67a5e566e4078739e8 --file /conda-envs/1c34595f1b767d67a5e566e4078739e8/environment.yaml
+    ( export CONDA_PREFIX=/conda-envs/1c34595f1b767d67a5e566e4078739e8; export PATH="$CONDA_PREFIX/bin:$PATH"; bash /conda-envs/1c34595f1b767d67a5e566e4078739e8/post-deploy.sh )
+    conda env create --prefix /conda-envs/8caaf668a8fc50400eae1deead2426dc --file /conda-envs/8caaf668a8fc50400eae1deead2426dc/environment.yaml
+    conda env create --prefix /conda-envs/e03cd4597080a90fd49ee1bcb62c91bc --file /conda-envs/e03cd4597080a90fd49ee1bcb62c91bc/environment.yaml
+    conda env create --prefix /conda-envs/3f54d57135910f4d6b2126f342b0cbc2 --file /conda-envs/3f54d57135910f4d6b2126f342b0cbc2/environment.yaml
+    conda clean --all -y
+    rm -rf /var/lib/apt/lists/*

@@ -1,3 +1,8 @@
+#container: "docker://condaforge/miniforge3:latest"
+#container: "docker://continuumio/miniconda3:latest"
+containerized: "oras://docker.io/hernandez2313/metagnosis:v0.1.0-alpha"
+#containerized: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/containers/metaGnosis.sif"
+
 import numpy as np
 import pandas as pd
 from os.path import join
@@ -18,6 +23,7 @@ sample_table = pd.read_csv(samples_fp,
 
 units_table = pd.read_csv(units_fp, sep='\t', header=0)
 units_table.set_index(['Sample_ID', 'Unit_ID'], inplace=True)
+
 if pd.unique(units_table.index).shape[0] != units_table.shape[0]:
     raise ValueError('Every Sample_ID+Unit_ID combination must be unique for proper sample indexing!')
 
@@ -117,10 +123,10 @@ map_groups, contig_pairings = make_pairings(sample_table)
 
 # contig_groups is useful for tracing assembled contigs back to samples (i.e., for co-assembly),
 # and contig_pairings is useful for mapping sample reads to contigs (multiple reads to multiple contigs)
-print('Read samples: %s\n' % read_groups)
-print('Contig samples: %s\n' % contig_groups)
-print('Mapping groups: %s\n' % map_groups)
-print('Contig Pairings: %s\n' % contig_pairings)
+#print('Read samples: %s\n' % read_groups)
+#print('Contig samples: %s\n' % contig_groups)
+#print('Mapping groups: %s\n' % map_groups)
+#print('Contig Pairings: %s\n' % contig_pairings)
 
 # For now, samples can only be part of a single mapping group (i.e., no duplicate sample rows). Future versions could get around
 # this by re-writing the pipeline to behave like units.tsv (which can be duplicate samples), but no time for that yet.
@@ -133,7 +139,6 @@ def get_read(sample, unit, read):
 #        return config_items
 #    else:
 #        return []
-
 # To make host filter optional, need to modify: (maybe build_db, qc), assemble, prototype, profile, mapping, and quant_bins
 include: "resources/snakefiles/build_db.smk"
 include: "resources/snakefiles/qc.smk"
@@ -168,28 +173,28 @@ rule all:
 
         # Profile output
         #"output/profile/kraken2/merged_kreport2mpa_table.txt",
-        "output/profile/metaphlan/merged_abundance_table.tsv",
-        "output/profile/humann/merged_tables/merged_genefamilies.tsv"
+        #"output/profile/metaphlan/merged_abundance_table.tsv",
+        #"output/profile/humann/merged_tables/merged_genefamilies.tsv",
 
         # Assembly output
-        #"output/assemble/multiqc_assemble/multiqc.html",
+        "output/assemble/multiqc_assemble/multiqc.html",
 
         # Binning output
-        #"output/refine_bins/summarize_bins/bin_filter_summary.txt",
+        "output/refine_bins/summarize_bins/bin_filter_summary.txt",
 
         # Bin/Gene dereplication output
-        #"output/refine_bins/dereplicated_bins/dereplicated_bins.fa",
-        #"output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fasta",
+        "output/refine_bins/dereplicated_bins/dereplicated_bins.fa",
+        "output/refine_bins/dereplicated_genes/dereplicated_genes_rep_seq.fna",
 
         # Bin annotation output
-        #"output/annotate_bins/annotate_genes/annotations.tsv",
+        "output/annotate_bins/annotate_genes/annotations.tsv",
 
         # Mapping QC output (reads mapped to assemblies, bins and genes)
-        #"output/mapping_qc/multiqc/multiqc_mapping.html",
+        "output/mapping_qc/multiqc/multiqc_mapping.html",
 
         # Bin/Gene quantification output
-        #"output/quant_bins/quantified_bin_abundance.tsv",
-        #"output/quant_bins/quantified_gene_abundance.tsv"
+        "output/quant_bins/quantified_bin_abundance.tsv",
+        "output/quant_bins/quantified_gene_abundance.tsv"
 
         #lambda wildcards: expand("output/refine_bins/{mapper}/run_CheckM/run_checkm/{contig_sample}",
         #                     mapper=config['mappers'],
