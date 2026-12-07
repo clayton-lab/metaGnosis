@@ -192,4 +192,4 @@ rule multiqc_metaquast:
     benchmark:
         "output/benchmarks/assemble/multiqc_metaquast/multiqc_metaquast_benchmark.txt"
     wrapper:
-        "9.20.0/bio/multiqc"
+        "v9.20.0/bio/multiqc"
