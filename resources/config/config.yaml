@@ -35,7 +35,7 @@ profilers:
 
 params:
   cutadapt:
-    adapter: 'CTGTCTCTTATACACATCT'
+    adapter: '-a GATCGGAAGAGC -a GGGGGGGGGGGGGGGGGGGG -A GATCGGAAGAGC -A GGGGGGGGGGGGGGGGGGGG'
     other: "--minimum-length 50 --nextseq-trim 20"
   multiqc: ''
   bowtie2:

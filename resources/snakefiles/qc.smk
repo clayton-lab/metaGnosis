@@ -39,7 +39,8 @@ rule cutadapt_pe:
         fastq2=temp("output/qc/cutadapt_pe/{read_sample}.{unit}.R2.fastq.gz"),
         qc="output/logs/qc/cutadapt_pe/{read_sample}.{unit}.txt"
     params:
-        adapters=f"-a {config['params']['cutadapt']['adapter']}",
+        adapters=f"-a {config['params']['cutadapt']['adapter']}" if '-a' not in config['params']['cutadapt']['adapter'] \
+            else config['params']['cutadapt']['adapter'],
         extra=config["params"]["cutadapt"]['other']
     benchmark:
         "output/benchmarks/qc/cutadapt_pe/{read_sample}.{unit}_benchmark.txt"
