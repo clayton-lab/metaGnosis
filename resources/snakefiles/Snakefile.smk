@@ -5,6 +5,7 @@ containerized: "oras://docker.io/hernandez2313/metagnosis:v0.1.0-alpha"
 
 import numpy as np
 import pandas as pd
+import collections
 from os.path import join
 
 configfile: "config.yaml"
@@ -21,41 +22,53 @@ sample_table = pd.read_csv(samples_fp,
                            index_col=0,
                            na_filter=False)
 
-units_table = pd.read_csv(units_fp, sep='\t', header=0)
-units_table.set_index(['Sample_ID', 'Unit_ID'], inplace=True)
+# The units.tsv table is modified, depending on if a sample ID is present more than once (indicating
+# that merge_units is necessary) or not (in which case the Unit_ID is changed to a generic name: reads).
+units_table = pd.read_csv(units_fp, sep='\t', header=0, index_col=0)
+units_merge = {}
+samples = sample_table.index
+for sample in samples.unique():
+    if units_table.query('index == @sample').shape[0] == 1:
+        units_table.loc[sample, 'Unit_ID'] = 'reads'
+        units_merge.update({sample: False})
+    else:
+        units_merge.update({sample: True})
+units_table = units_table.reset_index().set_index(['Sample_ID', 'Unit_ID'])
+units = units_table.index
 
 if pd.unique(units_table.index).shape[0] != units_table.shape[0]:
     raise ValueError('Every Sample_ID+Unit_ID combination must be unique for proper sample indexing!')
 
 if len(config['assemblers']) > 1:
-    log_msg = '''WARNING: More than one assembler was specified in config.yaml. This is encouraged for comparing performance between assemblers, but is not currently supported beyond assembly qc. Subsequent steps (mapping, binning, etc.) will only be performed using contigs from the first assembler.
+    log_msg = '''WARNING: More than one assembler was specified in config.yaml. This is encouraged for \
+                 comparing performance between assemblers, but is not currently supported beyond \
+                 assembly qc. Subsequent steps (mapping, binning, etc.) will only be performed using \
+                 contigs from the first assembler.
               '''
     print(log_msg, file=sys.stderr)
 selected_assembler = config['assemblers'][0]
 if len(config['mappers']) > 1:
-    log_msg = '''WARNING: More than one mapper was specified in config.yaml. This is encouraged for comparing performance between mappers, but is not currently supported beyond bin refinement. Subsequent steps (bin annotation, quantification, etc.) will only be performed using mapping from the first mapper.
+    log_msg = '''WARNING: More than one mapper was specified in config.yaml. This is encouraged for \
+                 comparing performance between mappers, but is not currently supported beyond bin \
+                 refinement. Subsequent steps (bin annotation, quantification, etc.) will only be \
+                 performed using mapping from the first mapper.
               '''
     print(log_msg, file=sys.stderr)
 
 selected_mapper=config['mappers'][0]
 
-samples = sample_table.index
-units = units_table.index
 
 # Make it so that any empty ID columns are filled in with Sample_ID (future option)
 #sample_table = sample_table.apply(lambda row: row.fillna(value=row.name), axis=1)
 
 def parse_groups(group_series):
-    groups = {}
+    groups = collections.defaultdict(list)
     for sample, grps in group_series.items():
         if not grps or grps == 'None':
             continue
         grp_list = grps.split(',')
         for grp in grp_list:
-            if not groups.get(grp):
-                groups.update({grp: [sample]})
-            else:
-                groups[grp].append(sample)
+            groups[grp].append(sample)
     return(groups)
 
 # Makes pairings using the read_id, contig_id and mapping_group columns of the sample.tsv file
@@ -69,8 +82,11 @@ def make_pairings(sample_df):
             # has an uneven number of both
             if len(row.Contig_ID.split(',')) != len(row.Mapping_Group.split(',')):
                 if not uneven_warn_flag:
-                    log_msg = '''WARNING: Number of assembly groups does not match number of bin mapping groups. All-to-all pairing between the assembly groups and bin mapping groups will occur. This could result in redundant pairings between the two. To ensure no redundancies occur, make sure the number of assembly groups matches the number of bin mapping groups.
-                          '''
+                    log_msg = '''WARNING: Number of assembly groups does not match number of bin mapping groups. \
+                                 All-to-all pairing between the assembly groups and bin mapping groups will occur. \
+                                 This could result in redundant pairings between the two. To ensure no redundancies \
+                                 occur, make sure the number of assembly groups matches the number of bin mapping groups.
+                              '''
                     uneven_warn_flag = True
 
                 for cont_id in row.Contig_ID.split(','):
@@ -120,19 +136,22 @@ def make_pairings(sample_df):
 read_groups = [sample for sample in sample_table.index]
 contig_groups = parse_groups(sample_table['Contig_ID'])
 map_groups, contig_pairings = make_pairings(sample_table)
+#unit_groups = parse_units(units)
 
 # contig_groups is useful for tracing assembled contigs back to samples (i.e., for co-assembly),
 # and contig_pairings is useful for mapping sample reads to contigs (multiple reads to multiple contigs)
-#print('Read samples: %s\n' % read_groups)
-#print('Contig samples: %s\n' % contig_groups)
-#print('Mapping groups: %s\n' % map_groups)
-#print('Contig Pairings: %s\n' % contig_pairings)
+print('Read samples: %s\n' % read_groups, file=sys.stderr)
+print('Contig samples: %s\n' % dict(contig_groups), file=sys.stderr)
+print('Mapping groups: %s\n' % map_groups, file=sys.stderr)
+print('Contig Pairings: %s\n' % contig_pairings, file=sys.stderr)
 
 # For now, samples can only be part of a single mapping group (i.e., no duplicate sample rows). Future versions could get around
 # this by re-writing the pipeline to behave like units.tsv (which can be duplicate samples), but no time for that yet.
 def get_read(sample, unit, read):
     return(units_table.loc[(sample, unit), read])
 
+def decide_unit_merge(sample):
+    return(units_merge[sample])
 
 #def check_config(*config_items):
 #    if all([key.get() for key in config_items]):

@@ -144,8 +144,16 @@ rule host_filter:
     All piped output first written to localscratch to avoid tying up filesystem.
     """
     input:
-        fastq1="output/qc/merge_units/{read_sample}.combined.R1.fastq.gz",
-        fastq2="output/qc/merge_units/{read_sample}.combined.R2.fastq.gz",
+        # Does a conditional branch. If merge_units was performed, look there for reads.
+        # Otherwise, look in the cutadapt_pe directory.
+        fastq1=branch(condition = lambda wildcards: decide_unit_merge(wildcards.read_sample),
+                      then = "output/qc/merge_units/{read_sample}.combined.R1.fastq.gz",
+                      otherwise = "output/qc/cutadapt_pe/{read_sample}.reads.R1.fastq.gz"
+        ),
+        fastq2=branch(condition = lambda wildcards: decide_unit_merge(wildcards.read_sample),
+                      then = "output/qc/merge_units/{read_sample}.combined.R2.fastq.gz",
+                      otherwise = "output/qc/cutadapt_pe/{read_sample}.reads.R2.fastq.gz"
+        ),
         db=rules.host_bowtie2_build.output
     output:
         nonhost_R1="output/qc/host_filter/nonhost/{read_sample}.R1.fastq.gz",
@@ -193,17 +201,17 @@ rule fastqc_post_host:
 rule multiqc:
     input:
         # The "reads" and "samples" vars were defined in the main snakefile (Snakefile.smk).
-        # units_table is a multi-index dataframe, with the first item in the index tuple
+        # units_table (i.e., units) is a multi-index dataframe, with the first item in the index tuple
         # corresponding to the Sample_ID, and the second corresponding to the Unit_ID.
         # The values here are carried to the top of the file and used for the get_read function.
-        lambda wildcards: expand("output/qc/fastqc_pre_trim/{units.Index[0]}.{units.Index[1]}.{read}.html",
-               units=units_table.itertuples(), read=reads),
-        lambda wildcards: expand("output/logs/qc/cutadapt_pe/{units.Index[0]}.{units.Index[1]}.txt",
-                       units=units_table.itertuples()),
-        lambda wildcards: expand("output/qc/fastqc_post_trim/{units.Index[0]}.{units.Index[1]}.{read}.html",
-                       units=units_table.itertuples(), read=reads),
-        lambda wildcards: expand("output/qc/fastqc_post_host/{units.Index[0]}.{read}.html",
-               units=units_table.itertuples(), read=reads) if config['host_filter_accn'] else [],
+        lambda wildcards: expand("output/qc/fastqc_pre_trim/{units[0]}.{units[1]}.{read}.html",
+               units=units, read=reads),
+        lambda wildcards: expand("output/logs/qc/cutadapt_pe/{units[0]}.{units[1]}.txt",
+                       units=units),
+        lambda wildcards: expand("output/qc/fastqc_post_trim/{units[0]}.{units[1]}.{read}.html",
+                       units=units, read=reads),
+        lambda wildcards: expand("output/qc/fastqc_post_host/{units[0]}.{read}.html",
+               units=units, read=reads) if config['host_filter_accn'] else [],
         # Apparently this variable is optional, because 
         # commenting it out doesn't change the workflow.
         # Though it's probably important for multiqc to

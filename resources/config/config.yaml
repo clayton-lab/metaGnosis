@@ -166,7 +166,6 @@ user_paths:
   metaquast_reference_dir: "resources/db/metaquast"
   checkm_db_path: "resources/db/checkm"
   checkm2_db_path: "resources/db/checkm2"
-  #gtdbtk_db_path: "/work/claytonlab/jhernandez/projects/bifido_fuso_wgs/db/gtdb"
   gtdbtk_db_path: "/work/claytonlab/jhernandez/projects/nih_k01_pilot_aim1/full_shotgun_analysis/db/gtdb"
   dram_db_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/dram2"
   kegg_genes_db_path: "/mnt/nrdstor/claytonlab/jhernandez/projects/metaGnosis/resources/db/kegg/kegg.pep"
